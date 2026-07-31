@@ -1,73 +1,75 @@
 #!/usr/bin/bash
 
-read -p "Do you want to proceed? (y/n): " choice
-if [[ $choice == "y" || $choice == "Y" ]]; then
-    echo "Proceeding..."
+main () {
+    read -p "Do you want to proceed? (y/n): " choice
+    if [[ $choice == "y" || $choice == "Y" ]]; then
+        echo "Proceeding..."
+        
+        echo "Installing dependencies"
+        sleep 3
+        sudo pacman -S --needed git base-devel
+        
+        echo "Installing yay aur helper"
+        sleep 3
+        cd
+        git clone https://aur.archlinux.org/yay.git && cd yay && makepkg -si
+        cd
+        
+        #stores name of user
+        me=$(whoami)
+        
+        read -p "Which configuration would you like to install? (mountain/dynamic): " config
+        case $config in
+            mountain)
+                move_config_font_files mountain
     
-    echo "Installing dependencies"
-    sleep 3
-    sudo pacman -S --needed git base-devel
+                #installing required packages
+                yay -S bspwm sxhkd rofi polybar dunst picom-jonaburg-git betterlockscreen kitty fish mate-polkit nitrogen neovim htop ly rofi-screenshot-git thunar lxappearance rofi-calc rofi-emoji zip unzip ttf-noto-nerd otf-firamono-nerd ttf-jetbrains-mono-nerd ttf-dejavu siji-ttf  ttf-unifont otf-unifont    
+                
+                #making "ly" the display manager
+                display_manager_changer ly
     
-    echo "Installing yay aur helper"
-    sleep 3
-    cd
-    git clone https://aur.archlinux.org/yay.git && cd yay && makepkg -si
-    cd
+                #making fish default shell
+                chsh -s /bin/fish
+                
+                echo "These changes will have an effect after a reboot."
+                read -p "Do you want to reboot now? (y/n): " yesorno
+                if [[ $yesorno == "y" || $yesorno == "Y" ]]; then
+                    reboot
+                fi
+                exit 0
+                ;;
+            dynamic)            
+                move_config_font_files dynamic
+                mkdir ~/.scripts
+                mv /scripts/* ~/.scripts/
+                #installing required packages
+                yay -S bspwm sxhkd rofi polybar dunst picom-jonaburg-git kitty fish mate-polkit nitrogen neovim htop ly rofi-screenshot-git thunar lxappearance rofi-calc rofi-emoji zip unzip ttf-noto-nerd otf-firamono-nerd ttf-jetbrains-mono-nerd ttf-dejavu siji-ttf  ttf-unifont otf-unifont
+                yay -S python-pywal python-pywalfox pywal-discord-git
     
-    #stores name of user
-    me=$(whoami)
+                #making "ly" the display manager
+                display_manager_changer ly
     
-    read -p "Which configuration would you like to install? (mountain/dynamic): " config
-    case $config in
-        mountain)
-            move_config_font_files mountain
-
-            #installing required packages
-            yay -S bspwm sxhkd rofi polybar dunst picom-jonaburg-git betterlockscreen kitty fish mate-polkit nitrogen neovim htop ly rofi-screenshot-git thunar lxappearance rofi-calc rofi-emoji zip unzip ttf-noto-nerd otf-firamono-nerd ttf-jetbrains-mono-nerd ttf-dejavu siji-ttf  ttf-unifont otf-unifont    
-            
-            #making "ly" the display manager
-            display_manager_changer ly
-
-            #making fish default shell
-            chsh -s /bin/fish
-            
-            echo "These changes will have an effect after a reboot."
-            read -p "Do you want to reboot now? (y/n): " yesorno
-            if [[ $yesorno == "y" || $yesorno == "Y" ]]; then
-                reboot
-            fi
-            exit 0
-            ;;
-        dynamic)            
-            move_config_font_files dynamic
-            mkdir ~/.scripts
-            mv /scripts/* ~/.scripts/
-            #installing required packages
-            yay -S bspwm sxhkd rofi polybar dunst picom-jonaburg-git kitty fish mate-polkit nitrogen neovim htop ly rofi-screenshot-git thunar lxappearance rofi-calc rofi-emoji zip unzip ttf-noto-nerd otf-firamono-nerd ttf-jetbrains-mono-nerd ttf-dejavu siji-ttf  ttf-unifont otf-unifont
-            yay -S python-pywal python-pywalfox pywal-discord-git
-
-            #making "ly" the display manager
-            display_manager_changer ly
-
-            #making fish default shell
-            chsh -s /bin/fish
-            
-            echo "These changes will have an effect after a reboot."
-            read -p "Do you want to reboot now? (y/n): " yesorno
-            if [[ $yesorno == "y" || $yesorno == "Y" ]]; then
-                reboot  
-            fi
-            exit 0
-            ;;
-        *)
-            echo "You have not chosen a valid configuration. Exiting..."
-            sleep 3
-            exit 0
-    esac
-else
-    echo "Exiting..."
-    exit 0
-fi
+                #making fish default shell
+                chsh -s /bin/fish
+                
+                echo "These changes will have an effect after a reboot."
+                read -p "Do you want to reboot now? (y/n): " yesorno
+                if [[ $yesorno == "y" || $yesorno == "Y" ]]; then
+                    reboot  
+                fi
+                exit 0
+                ;;
+            *)
+                echo "You have not chosen a valid configuration. Exiting..."
+                sleep 3
+                exit 0
+        esac
+    else
+        echo "Exiting..."
+        exit 0
+    fi
+}
 
 move_config_font_files() {
     # "$1" is the name of the config folder, and should be specified when calling the function
@@ -118,3 +120,5 @@ display_manager_changer() {
         sudo systemctl enable $1
     fi
 }
+
+main "$@"
